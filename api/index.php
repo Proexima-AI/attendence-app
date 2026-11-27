@@ -205,6 +205,9 @@ try {
     elseif ($uri === '/attendance/checkin' && $method === 'POST') {
         AttendanceController::checkin();
     }
+    elseif ($uri === '/attendance/sync-location' && $method === 'POST') {
+        AttendanceController::syncLocation();
+    }
     elseif ($uri === '/attendance/checkout' && $method === 'POST') {
         AttendanceController::checkout();
     }

@@ -226,6 +226,54 @@ class AttendanceController {
         Response::success(null, 'Out-of-bounds check-out requested successfully and is pending approval.', 201);
     }
 
+    public static function syncLocation(): void {
+        $auth = authenticate();
+        requireRole($auth, [ROLE_EMPLOYEE]);
+
+        $body = getRequestBody();
+        $attendanceId = $body['attendance_id'] ?? null;
+        $locations = $body['locations'] ?? [];
+
+        if (!$attendanceId || !is_array($locations) || empty($locations)) {
+            Response::error('attendance_id and a non-empty locations array are required', 400);
+        }
+
+        $db = Database::getInstance()->getConnection();
+
+        // Verify attendance record belongs to user and is currently active
+        $stmt = $db->prepare("SELECT id, checkout_time FROM attendance WHERE id = ? AND employee_id = ?");
+        $stmt->execute([$attendanceId, $auth['user_id']]);
+        $attendance = $stmt->fetch();
+
+        if (!$attendance) {
+            Response::error('Invalid attendance_id for this user', 403);
+        }
+
+        if ($attendance['checkout_time'] !== null) {
+            Response::error('Attendance already checked out. Cannot sync locations.', 400);
+        }
+
+        // Bulk insert
+        $values = [];
+        $params = [];
+        foreach ($locations as $loc) {
+            $values[] = "(?, ?, ?, ?, ?, ?, ?)";
+            $params[] = $attendanceId;
+            $params[] = $auth['user_id'];
+            $params[] = $loc['latitude'];
+            $params[] = $loc['longitude'];
+            $params[] = $loc['accuracy'] ?? null;
+            $params[] = isset($loc['is_mocked']) ? (int)$loc['is_mocked'] : 0;
+            $params[] = $loc['timestamp'] ?? date('Y-m-d H:i:s');
+        }
+
+        $sql = "INSERT INTO attendance_location_logs (attendance_id, employee_id, latitude, longitude, accuracy, is_mocked, recorded_at) VALUES " . implode(', ', $values);
+        $insertStmt = $db->prepare($sql);
+        $insertStmt->execute($params);
+
+        Response::success(['inserted' => count($locations)], 'Locations synced successfully');
+    }
+
     public static function today(): void {
         $auth = authenticate();
         $companyId = ($auth['role'] === ROLE_EMPLOYEE) ? $auth['company_id'] : ($_GET['company_id'] ?? $auth['company_id']);

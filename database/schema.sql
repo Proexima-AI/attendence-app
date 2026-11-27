@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS companies (
     office_radius INT DEFAULT 200 COMMENT 'Allowed radius in meters for office attendance',
     subscription_plan ENUM('trial','basic','pro','enterprise') DEFAULT 'trial',
     subscription_expiry DATE DEFAULT NULL,
-    max_employees INT DEFAULT 5,
+    max_employees INT DEFAULT 25,
     status ENUM('active','inactive','pending') DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -348,7 +348,7 @@ INSERT INTO users (name, email, password_hash, role, status) VALUES
 
 -- Demo Company
 INSERT INTO companies (company_name, email, phone, office_latitude, office_longitude, office_radius, subscription_plan, subscription_expiry, max_employees, status) VALUES
-('Demo Technologies', 'demo@attendify.com', '+91-9876543210', 28.61390000, 77.20900000, 200, 'trial', DATE_ADD(CURDATE(), INTERVAL 14 DAY), 5, 'active');
+('Demo Technologies', 'demo@attendify.com', '+91-9876543210', 28.61390000, 77.20900000, 200, 'trial', DATE_ADD(CURDATE(), INTERVAL 14 DAY), 25, 'active');
 
 -- Demo Company Settings
 INSERT INTO company_settings (company_id, work_start_time, work_end_time, working_days) VALUES
@@ -430,3 +430,22 @@ ALTER TABLE `attendance_requests`
   ADD CONSTRAINT `attendance_requests_ibfk_1` FOREIGN KEY (`employee_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `attendance_requests_ibfk_2` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `attendance_requests_ibfk_3` FOREIGN KEY (`approved_by`) REFERENCES `users` (`id`) ON DELETE SET NULL;
+
+-- ============================================
+-- Background Location Tracking Logs
+-- ============================================
+CREATE TABLE IF NOT EXISTS attendance_location_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    attendance_id INT NOT NULL,
+    employee_id INT NOT NULL,
+    latitude DECIMAL(10,8) NOT NULL,
+    longitude DECIMAL(11,8) NOT NULL,
+    accuracy DECIMAL(8,2) DEFAULT NULL,
+    is_mocked TINYINT(1) DEFAULT 0 COMMENT '1 if mock location detected',
+    recorded_at DATETIME NOT NULL COMMENT 'Timestamp when location was captured',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_attendance (attendance_id),
+    INDEX idx_employee_recorded (employee_id, recorded_at),
+    FOREIGN KEY (attendance_id) REFERENCES attendance(id) ON DELETE CASCADE,
+    FOREIGN KEY (employee_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

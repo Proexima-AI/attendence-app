@@ -30,14 +30,14 @@ define('DEFAULT_WORK_END', '18:00:00');
 define('PLANS', [
     'trial' => [
         'name'          => 'Trial',
-        'max_employees' => 5,
+        'max_employees' => 25,
         'duration_days' => 14,
         'price'         => 0,
         'features'      => ['attendance', 'basic_reports']
     ],
     'basic' => [
         'name'          => 'Basic',
-        'max_employees' => 25,
+        'max_employees' => 40,
         'duration_days' => 30,
         'price'         => 999,
         'features'      => ['attendance', 'basic_reports', 'departments']

@@ -57,7 +57,7 @@ class Company {
             $data['office_longitude'] ?? null, $data['office_radius'] ?? DEFAULT_OFFICE_RADIUS,
             $data['subscription_plan'] ?? 'trial',
             $data['subscription_expiry'] ?? date('Y-m-d', strtotime('+14 days')),
-            $data['max_employees'] ?? 5, $data['status'] ?? 'pending'
+            $data['max_employees'] ?? 25, $data['status'] ?? 'pending'
         ]);
         return (int) $this->db->lastInsertId();
     }

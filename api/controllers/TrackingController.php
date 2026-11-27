@@ -72,14 +72,14 @@ class TrackingController {
                 FROM users u
                 JOIN attendance a ON u.id = a.employee_id AND a.date = CURDATE()
                 JOIN (
-                    SELECT t1.*
-                    FROM live_tracking t1
+                    SELECT t1.employee_id, t1.latitude, t1.longitude, t1.accuracy, t1.recorded_at as timestamp
+                    FROM attendance_location_logs t1
                     INNER JOIN (
-                        SELECT employee_id, MAX(timestamp) as max_time
-                        FROM live_tracking
-                        WHERE DATE(timestamp) = CURDATE()
+                        SELECT employee_id, MAX(recorded_at) as max_time
+                        FROM attendance_location_logs
+                        WHERE DATE(recorded_at) = CURDATE()
                         GROUP BY employee_id
-                    ) t2 ON t1.employee_id = t2.employee_id AND t1.timestamp = t2.max_time
+                    ) t2 ON t1.employee_id = t2.employee_id AND t1.recorded_at = t2.max_time
                 ) lt ON u.id = lt.employee_id
                 WHERE u.company_id = ? AND a.checkout_time IS NULL
             ");
@@ -121,10 +121,10 @@ class TrackingController {
 
             // Fetch coordinates chronologically by timestamp
             $stmt = $db->prepare("
-                SELECT latitude, longitude, accuracy, speed, heading, timestamp 
-                FROM live_tracking 
-                WHERE employee_id = ? AND DATE(timestamp) = ? 
-                ORDER BY timestamp ASC
+                SELECT latitude, longitude, accuracy, NULL as speed, NULL as heading, recorded_at as timestamp 
+                FROM attendance_location_logs 
+                WHERE employee_id = ? AND DATE(recorded_at) = ? 
+                ORDER BY recorded_at ASC
             ");
             $stmt->execute([$employeeId, $date]);
             $history = $stmt->fetchAll();
