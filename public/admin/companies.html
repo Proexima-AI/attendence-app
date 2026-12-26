@@ -81,7 +81,8 @@
                         <td><div class="flex gap-sm">
                             ${c.status === 'pending' ? `<button class="btn btn-sm" style="background:var(--color-success-bg);color:var(--color-success)" onclick="updateStatus(${c.id},'active')">✓ Approve</button>` : ''}
                             ${c.status === 'active' ? `<button class="btn btn-ghost btn-sm text-danger" onclick="updateStatus(${c.id},'inactive')">Deactivate</button>` : ''}
-                            ${c.status === 'inactive' ? `<button class="btn btn-ghost btn-sm text-success" onclick="updateStatus(${c.id},'active')">Activate</button>` : ''}
+                            ${c.status === 'inactive' ? `<button class="btn btn-sm" style="background:var(--color-success-bg);color:var(--color-success)" onclick="activateAndExtend(${c.id})">✓ Activate & Extend</button>` : ''}
+                            <button class="btn btn-ghost btn-sm" onclick="activateAndExtend(${c.id})" title="Extend subscription">+ Extend</button>
                         </div></td>
                     </tr>
                 `).join('');
@@ -91,12 +92,25 @@
         } catch(err) { console.error(err); }
     }
 
-    async function updateStatus(id, status) {
+    async function updateStatus(id, status, extendDays = null) {
         try {
-            await api.patch(`/companies/${id}/status`, { status });
-            showToast(`Company ${status}`, 'success');
+            const payload = { status };
+            if (extendDays) payload.extend_days = extendDays;
+            await api.patch(`/companies/${id}/status`, payload);
+            showToast(`Company ${status}${extendDays ? ` (+${extendDays} days)` : ''}`, 'success');
             loadCompanies();
         } catch(err) { showToast('Error', 'error'); }
+    }
+
+    function activateAndExtend(id) {
+        const days = prompt('Extend subscription by how many days from today?', '30');
+        if (days === null) return;
+        const parsed = parseInt(days, 10);
+        if (isNaN(parsed) || parsed <= 0) {
+            showToast('Please enter a valid number of days', 'error');
+            return;
+        }
+        updateStatus(id, 'active', parsed);
     }
 
     document.getElementById('searchInput').addEventListener('input', debounce(loadCompanies));

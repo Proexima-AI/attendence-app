@@ -54,7 +54,12 @@ class CompanyController {
         $v->required('status', $body['status'] ?? '')->inArray('status', $body['status'] ?? '', ['active', 'inactive', 'pending']);
         $v->validate();
         $companyModel = new Company();
-        $companyModel->update($id, ['status' => $body['status']]);
+        $updateData = ['status' => $body['status']];
+        if (!empty($body['extend_days']) && is_numeric($body['extend_days'])) {
+            $days = (int)$body['extend_days'];
+            $updateData['subscription_expiry'] = date('Y-m-d', strtotime("+{$days} days"));
+        }
+        $companyModel->update($id, $updateData);
         Response::success(null, 'Company status updated');
     }
 

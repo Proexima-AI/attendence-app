@@ -43,12 +43,15 @@ class AuthController
             }
         }
 
-        // Check company status for non-super-admin
+        // Check company status & subscription expiry for non-super-admin
         if ($user['role'] !== ROLE_SUPER_ADMIN && $user['company_id']) {
             $companyModel = new Company();
             $company = $companyModel->findById($user['company_id']);
             if (!$company || $company['status'] !== 'active') {
                 Response::error('Company account is inactive. Contact support.', 403);
+            }
+            if (!empty($company['subscription_expiry']) && $company['subscription_expiry'] < date('Y-m-d')) {
+                Response::error('Your company subscription/trial has expired. Please contact support to renew.', 403);
             }
         }
 
