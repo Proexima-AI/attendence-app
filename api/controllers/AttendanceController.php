@@ -241,7 +241,7 @@ class AttendanceController {
         $db = Database::getInstance()->getConnection();
 
         // Verify attendance record belongs to user and is currently active
-        $stmt = $db->prepare("SELECT id, checkout_time FROM attendance WHERE id = ? AND employee_id = ?");
+        $stmt = $db->prepare("SELECT id, date, status, checkout_time FROM attendance WHERE id = ? AND employee_id = ?");
         $stmt->execute([$attendanceId, $auth['user_id']]);
         $attendance = $stmt->fetch();
 
@@ -251,6 +251,10 @@ class AttendanceController {
 
         if ($attendance['checkout_time'] !== null) {
             Response::error('Attendance already checked out. Cannot sync locations.', 400);
+        }
+
+        if ($attendance['status'] === 'miss_punched' || $attendance['date'] < date('Y-m-d')) {
+            Response::error('Attendance shift has expired or is marked miss punched. Cannot sync locations.', 400);
         }
 
         // Bulk insert

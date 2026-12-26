@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS attendance (
     checkout_latitude DECIMAL(10,8) DEFAULT NULL,
     checkout_longitude DECIMAL(11,8) DEFAULT NULL,
     attendance_type ENUM('office','field') DEFAULT 'office',
-    status ENUM('present','absent','late','half_day','leave','wfh','outdoor') DEFAULT 'present',
+    status ENUM('present','absent','late','half_day','leave','wfh','outdoor','miss_punched') DEFAULT 'present',
     total_hours DECIMAL(5,2) DEFAULT NULL COMMENT 'Auto-calculated on checkout',
     selfie_data LONGTEXT DEFAULT NULL COMMENT 'Base64 captured front-camera selfie on checkin',
     notes TEXT,

@@ -73,7 +73,7 @@ function getInitials(name) {
 
 // Status badge HTML
 function statusBadge(status) {
-    const map = { present: 'success', late: 'warning', absent: 'danger', half_day: 'info', active: 'success', inactive: 'danger', pending: 'warning' };
+    const map = { present: 'success', late: 'warning', absent: 'danger', half_day: 'info', miss_punched: 'warning', active: 'success', inactive: 'danger', pending: 'warning' };
     return `<span class="badge badge-${map[status] || 'neutral'}">${status.replace('_', ' ')}</span>`;
 }
 
