@@ -208,6 +208,21 @@ try {
     elseif ($uri === '/attendance/sync-location' && $method === 'POST') {
         AttendanceController::syncLocation();
     }
+    elseif ($uri === '/config/maps-key' && $method === 'GET') {
+        authenticate();
+        $key = getenv('GOOGLE_MAPS_API_KEY') ?: '';
+        if (!$key && file_exists(__DIR__ . '/../.env')) {
+            $lines = file(__DIR__ . '/../.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            foreach ($lines as $line) {
+                if (strpos(trim($line), '#') === 0) continue;
+                if (strpos($line, 'GOOGLE_MAPS_API_KEY=') === 0) {
+                    $key = trim(substr($line, strlen('GOOGLE_MAPS_API_KEY=')), " \t\n\r\0\x0B\"'");
+                    break;
+                }
+            }
+        }
+        Response::success(['key' => $key]);
+    }
     elseif ($uri === '/attendance/checkout' && $method === 'POST') {
         AttendanceController::checkout();
     }
