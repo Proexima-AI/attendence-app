@@ -14,8 +14,6 @@ require_once __DIR__ . '/helpers/response.php';
 require_once __DIR__ . '/helpers/validation.php';
 
 
-//Added one line to test the repo is connected with the git or not
-
 // Load middleware
 require_once __DIR__ . '/middleware/cors.php';
 require_once __DIR__ . '/middleware/auth.php';
